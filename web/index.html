@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="sw">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d16">
+    <meta name="description" content="ProEdge — live crypto market analysis and educational trading signals.">
+    <title>ProEdge | Quantum Terminal</title>
+    <link rel="preconnect" href="https://api.binance.com">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="ProEdge home">
+          <span class="brand-mark">P</span>
+          <span>PRO<span class="brand-light">EDGE</span><small>QUANTUM TERMINAL</small></span>
+        </a>
+        <div class="nav-label">WORKSPACE</div>
+        <nav aria-label="Main navigation">
+          <a class="nav-link active" href="#dashboard"><span>◫</span> Terminal</a>
+          <a class="nav-link" href="#markets"><span>⌁</span> Markets</a>
+          <a class="nav-link" href="#signals"><span>◉</span> Signals</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="live-indicator"><i></i> PUBLIC MARKET DATA</div>
+          <p>Data via Binance public API.<br>Analysis for education only.</p>
+          <span class="version">PROEDGE · WEB 1.0</span>
+        </div>
+      </aside>
+
+      <main id="dashboard">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark">P</span> PROEDGE</div>
+          <div class="crumb">Terminal <span>/</span> Market overview</div>
+          <div class="top-actions">
+            <span id="clock" class="clock">--:--:-- UTC</span>
+            <button id="refresh" class="icon-button" type="button" aria-label="Refresh market data" title="Refresh">↻</button>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <p class="eyebrow">MARKET INTELLIGENCE <span class="live-pill"><i></i> LIVE</span></p>
+            <h1>Trading terminal</h1>
+            <p class="subheading">Live crypto data · EMA crossover + RSI analysis</p>
+          </div>
+          <div class="market-select-wrap">
+            <label for="symbol">MARKET</label>
+            <select id="symbol">
+              <option value="BTCUSDT">BTC / USDT</option>
+              <option value="ETHUSDT">ETH / USDT</option>
+              <option value="SOLUSDT">SOL / USDT</option>
+              <option value="BNBUSDT">BNB / USDT</option>
+              <option value="XRPUSDT">XRP / USDT</option>
+              <option value="ADAUSDT">ADA / USDT</option>
+              <option value="DOGEUSDT">DOGE / USDT</option>
+              <option value="LINKUSDT">LINK / USDT</option>
+              <option value="AVAXUSDT">AVAX / USDT</option>
+              <option value="DOTUSDT">DOT / USDT</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="metrics" aria-label="Market summary">
+          <article class="metric-card">
+            <div class="metric-label">LAST PRICE <span class="metric-icon">＄</span></div>
+            <div id="price" class="metric-value">Loading…</div>
+            <div id="price-updated" class="metric-foot">Waiting for market feed</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">SIGNAL <span class="metric-icon">⌁</span></div>
+            <div id="signal" class="metric-value"><span class="neutral">—</span></div>
+            <div id="signal-reason" class="metric-foot">Calculating setup</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">RSI · 14 <span class="metric-icon">◌</span></div>
+            <div id="rsi" class="metric-value">—</div>
+            <div id="rsi-label" class="metric-foot">Relative strength</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">24H CHANGE <span class="metric-icon">↗</span></div>
+            <div id="change" class="metric-value">—</div>
+            <div class="metric-foot">Binance spot market</div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <div>
+                <h2 id="chart-title">BTC / USDT</h2>
+                <p>Price action · <span id="interval-label">1 hour</span></p>
+              </div>
+              <div class="timeframes" role="group" aria-label="Chart timeframe">
+                <button type="button" data-interval="15m">15m</button>
+                <button type="button" data-interval="1h" class="selected">1H</button>
+                <button type="button" data-interval="4h">4H</button>
+                <button type="button" data-interval="1d">1D</button>
+              </div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot price-dot"></i> Price</span>
+              <span><i class="dot ema-fast-dot"></i> EMA 20</span>
+              <span><i class="dot ema-slow-dot"></i> EMA 50</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="chart" aria-label="Price chart with EMA 20 and EMA 50" role="img"></canvas>
+              <div id="chart-message" class="chart-message">Loading market candles…</div>
+            </div>
+            <div class="chart-footer"><span>Source: Binance public market data</span><span id="candle-count">— candles</span></div>
+          </article>
+
+          <article class="panel signal-panel" id="signals">
+            <div class="panel-heading">
+              <div><h2>Signal levels</h2><p>ATR-based risk reference</p></div>
+              <span class="signal-badge neutral" id="setup-badge">SCANNING</span>
+            </div>
+            <div class="level-list">
+              <div class="level-row"><span><i class="level-dot entry"></i> Latest price</span><b id="level-entry">—</b></div>
+              <div class="level-row"><span><i class="level-dot stop"></i> Stop reference</span><b id="level-stop">—</b></div>
+              <div class="level-row"><span><i class="level-dot target"></i> 2R reference</span><b id="level-target">—</b></div>
+            </div>
+            <div class="risk-note"><span>ⓘ</span><p>These are illustrative levels derived from recent candle ranges, not execution instructions or guaranteed outcomes.</p></div>
+            <div class="method-card">
+              <span class="method-kicker">STRATEGY MODEL</span>
+              <strong>EMA 20 / EMA 50 + RSI 14</strong>
+              <p>A crossover is shown only when the latest completed candles confirm it. Otherwise the signal remains WAIT.</p>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel watchlist" id="markets">
+          <div class="panel-heading">
+            <div><h2>Crypto watchlist</h2><p>Live 24-hour market snapshot</p></div>
+            <span class="watchlist-count">10 ASSETS</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>ASSET</th><th>LAST PRICE</th><th>24H CHANGE</th><th>MARKET</th></tr></thead>
+              <tbody id="watchlist-body">
+                <tr><td colspan="4" class="table-loading">Loading live markets…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer>
+          <span>PROEDGE QUANTUM TERMINAL</span>
+          <span>Educational information only · Not financial advice</span>
+        </footer>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

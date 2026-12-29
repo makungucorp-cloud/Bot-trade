@@ -1,0 +1,56 @@
+name: Deploy trading dashboard to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Publish static site to gh-pages branch
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          site_dir="$RUNNER_TEMP/proedge-site"
+          mkdir -p "$site_dir"
+          cp -R web/. "$site_dir/"
+          touch "$site_dir/.nojekyll"
+
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --no-tags origin gh-pages
+          fi
+
+          export GIT_INDEX_FILE="$RUNNER_TEMP/proedge-pages-index"
+          git read-tree --empty
+          git --work-tree="$site_dir" add --all
+          tree="$(git write-tree)"
+
+          if git rev-parse --verify origin/gh-pages >/dev/null 2>&1; then
+            parent="$(git rev-parse origin/gh-pages)"
+            if [ "$tree" = "$(git rev-parse "${parent}^{tree}")" ]; then
+              echo "Published site is already up to date."
+              exit 0
+            fi
+            commit="$(printf '%s\n' 'Deploy ProEdge dashboard' | git commit-tree "$tree" -p "$parent")"
+          else
+            commit="$(printf '%s\n' 'Deploy ProEdge dashboard' | git commit-tree "$tree")"
+          fi
+
+          git push origin "$commit:refs/heads/gh-pages"
